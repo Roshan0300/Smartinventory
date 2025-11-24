@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Inventory System</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #74b9ff, #a29bfe);
+      min-height: 100vh;
+    }
+
+    h1 {
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px black;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 30px auto;
+      width: 90%;
+    }
+
+    .product {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      width: 260px;
+      margin: 15px;
+      text-align: center;
+      padding: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .product h3 {
+      color: #2d3436;
+      font-size: 22px;
+    }
+
+    .product p {
+      font-size: 16px;
+      color: #636e72;
+      margin: 8px 0;
+    }
+
+    .product button {
+      background: linear-gradient(45deg, #0984e3, #6c5ce7);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .product button:hover {
+      background: linear-gradient(45deg, #00cec9, #6c5ce7);
+      transform: scale(1.05);
+    }
+
+    .product button:disabled {
+      background: gray;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #cart {
+      width: 80%;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2d3436;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #b2bec3;
+      padding: 12px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    th {
+      background: linear-gradient(45deg, #6c5ce7, #0984e3);
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f1f2f6;
+    }
+
+    #total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 18px;
+      color: #2d3436;
+    }
+
+    #payBtn {
+      display: block;
+      margin: 20px auto 0;
+      background: linear-gradient(45deg, #00b894, #00cec9);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    #payBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      padding: 15px;
+      font-size: 14px;
+      background: rgba(0,0,0,0.5);
+      margin-top: 40px;
+    }
+
+    /* Explanation section */
+    #explanation {
+      background: white;
+      margin: 40px auto;
+      width: 80%;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      font-family: "Poppins", sans-serif;
+      color: #2d3436;
+      line-height: 1.7;
+    }
+
+    #explanation h2 {
+      text-align: center;
+      color: #6c5ce7;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌟 Smart Inventory Management System 🌟</h1>
+
+  <div class="container" id="productContainer"></div>
+
+  <div id="cart">
+    <h2>🛒 Your Cart</h2>
+    <table id="cartTable">
+      <tr>
+        <th>Item Name</th>
+        <th>Price (Rs.)</th>
+        <th>Quantity</th>
+        <th>Total (Rs.)</th>
+        <th>Remove</th>
+      </tr>
+    </table>
+    <p id="total">Total: Rs. 0</p>
+    <button id="payBtn" onclick="makePayment()" disabled>💰 Pay Now</button>
+  </div>
+
+  <footer>© 2025 Smart Inventory System | Designed by Class 12 Student</footer>
+
+  <script>
+    const products = [
+      { name: "Notebook", price: 50, stock: 5 },
+      { name: "Pen", price: 20, stock: 10 },
+      { name: "Water Bottle", price: 150, stock: 3 },
+      { name: "File Folder", price: 100, stock: 2 },
+      { name: "Calculator", price: 350, stock: 4 }
+    ];
+
+    let cart = [];
+
+    function showProducts() {
+      const container = document.getElementById("productContainer");
+      container.innerHTML = "";
+      products.forEach((p, index) => {
+        const available = p.stock > 0;
+        container.innerHTML += `
+          <div class="product">
+            <h3>${p.name}</h3>
+            <p>Price: Rs. ${p.price}</p>
+            <p>Stock: ${p.stock > 0 ? p.stock : "<span style='color:red;'>Not Available</span>"}</p>
+            <button ${!available ? "disabled" : ""} onclick="addToCart(${index})">
+              ${available ? "Add to Cart" : "Out of Stock"}
+            </button>
+          </div>`;
+      });
+    }
+
+    function addToCart(index) {
+      const product = products[index];
+      if (product.stock <= 0) {
+        alert("This item is out of stock!");
+        return;
+      }
+
+      let item = cart.find(i => i.name === product.name);
+      if (item) {
+        if (item.quantity < product.stock + item.quantity) {
+          item.quantity++;
+          item.total = item.quantity * item.price;
+        } else {
+          alert("No more stock left for this item!");
+          return;
+        }
+      } else {
+        cart.push({ name: product.name, price: product.price, quantity: 1, total: product.price });
+      }
+
+      product.stock--;
+      displayCart();
+      showProducts();
+    }
+
+    function displayCart() {
+      const table = document.getElementById("cartTable");
+      table.innerHTML = `
+        <tr>
+          <th>Item Name</th>
+          <th>Price (Rs.)</th>
+          <th>Quantity</th>
+          <th>Total (Rs.)</th>
+          <th>Remove</th>
+        </tr>`;
+
+      let grandTotal = 0;
+
+      cart.forEach((item, i) => {
+        grandTotal += item.total;
+        table.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.price}</td>
+            <td>${item.quantity}</td>
+            <td>${item.total}</td>
+            <td><button onclick="removeItem(${i})">❌ Remove</button></td>
+          </tr>`;
+      });
+
+      document.getElementById("total").innerText = "Total: Rs. " + grandTotal;
+      document.getElementById("payBtn").disabled = grandTotal === 0;
+    }
+
+    function removeItem(index) {
+      const removed = cart[index];
+
+      const product = products.find(p => p.name === removed.name);
+      product.stock += removed.quantity;
+
+      cart.splice(index, 1);
+
+      displayCart();
+      showProducts();
+    }
+
+    function makePayment() {
+      alert("Redirecting to payment app...");
+      window.open("https://esewa.com.np", "_blank");
+    }
+
+    showProducts();
+  </script>
+
+  <div id="explanation">
+    <h2>📘 Project Explanation: Smart Inventory Management System</h2>
+    <p><b>Purpose:</b> This project helps manage products in an inventory system. Users can view available items, check their price and stock, add items to a cart, and simulate a payment process.</p>
+    
+    <h3>🧩 Components Used:</h3>
+    <ul>
+      <li><b>HTML:</b> Used to structure the page — product list, cart table, and buttons.</li>
+      <li><b>CSS:</b> Used for styling with gradients, rounded cards, shadows, and hover effects to make it attractive.</li>
+      <li><b>JavaScript:</b> Provides functionality — such as updating stock, adding items to cart, calculating totals, and enabling/disabling buttons.</li>
+    </ul>
+
+    <h3>⚙️ How It Works:</h3>
+    <ol>
+      <li>All available products are shown with their name, price, and stock.</li>
+      <li>When a user clicks “Add to Cart”, the stock decreases by one and the cart updates automatically.</li>
+      <li>If stock becomes zero, the product button changes to “Out of Stock”.</li>
+      <li>The cart shows all added items, their quantity, and total cost.</li>
+      <li>The “Pay Now” button opens a payment page (eSewa link as example).</li>
+    </ol>
+
+    <h3>💡 Uses and Benefits:</h3>
+    <ul>
+      <li>Teaches basic inventory and cart management concepts.</li>
+      <li>Useful for small shop or school projects.</li>
+      <li>Demonstrates integration of HTML, CSS, and JavaScript.</li>
+      <li>Can be expanded by connecting to real payment or database systems.</li>
+    </ul>
+
+    <p><b>Conclusion:</b> The Smart Inventory System is a simple yet powerful demonstration of how e-commerce systems work — managing items, calculating totals, and processing payments in an interactive web-based environment.</p>
+  </div>
+
+</body>
+</html>
